@@ -5,29 +5,56 @@ let testBirthday = {
     time: "07:30"
 }
 
-function getBirthdayStatus(birthday, now) {
+export function getBirthdayStatus(birthday, now) {
+    const parts = birthday.date.split('-');
+    const month = Number(parts[1]);
+    const day = Number(parts[2]);
 
-    
-    return { msLeft, isToday }
+    const timeParts = birthday.time.split(':');
+    const hours = Number(timeParts[0]);
+    const minutes = Number(timeParts[1]);
+
+    const currentYear = new Date(now).getFullYear();
+    const oneDay = 24 * 60 * 60 * 1000;
+
+    const thisYear = new Date(currentYear, month - 1, day, hours, minutes).getTime();
+
+    if (now - thisYear >= 0 && now - thisYear < oneDay) {
+        return { msLeft: 0, isToday: true };
+    }
+
+    const lastYear = new Date(currentYear - 1, month - 1, day, hours, minutes).getTime();
+
+    if (now - lastYear >= 0 && now - lastYear < oneDay) {
+        return { msLeft: 0, isToday: true };
+    }
+
+    let nextBirthday = thisYear;
+    if (thisYear <= now) {
+        nextBirthday = new Date(currentYear + 1, month - 1, day, hours, minutes).getTime();
+    }
+
+    return {
+        msLeft: nextBirthday - now,
+        isToday: false,
+    };
 }
 
-getBirthdayStatus(testBirthday, )
-
-function formatCountdown(ms) {
-
+export function formatCountdown(ms) {
     let totalSeconds = Math.floor(ms / 1000);
-    let totalMinutes = Math.floor(totalSeconds / 60);
-    let totalHours = Math.floor(totalMinutes / 60);
+    if (totalSeconds < 0) {
+        totalSeconds = 0;
+    }
 
-    
-    let seconds = totalSeconds % 60;
-    let minutes = totalMinutes % 60;
-    let hours = totalHours % 24;
-    let days = Math.floor(totalHours / 24);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
 
-    return `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    let secondsText = seconds;
+    if (seconds < 10) {
+        secondsText = '0' + seconds;
+    }
 
+    return days + 'd ' + hours + 'h ' + minutes + 'm ' + secondsText + 's';
 }
-
-
-export default { getBirthdayStatus, formatCountdown }
